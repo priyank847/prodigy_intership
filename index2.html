@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Stopwatch</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #0f172a;
+      color: #f1f5f9;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      height: 100vh;
+      padding-top: 50px;
+    }
+
+    h1 {
+      font-size: 2.2rem;
+      margin-bottom: 10px;
+    }
+
+    h2 {
+      font-size: 1rem;
+      color: #38bdf8;
+      margin-bottom: 20px;
+    }
+
+    .stopwatch {
+      font-size: 3rem;
+      margin-bottom: 20px;
+      background: #1e293b;
+      padding: 20px 40px;
+      border-radius: 12px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+    }
+
+    .buttons {
+      display: flex;
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+
+    button {
+      padding: 10px 20px;
+      border: none;
+      font-size: 1rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.3s ease;
+    }
+
+    button.start { background-color: #22c55e; color: #fff; }
+    button.pause { background-color: #eab308; color: #fff; }
+    button.reset { background-color: #ef4444; color: #fff; }
+    button.lap { background-color: #3b82f6; color: #fff; }
+
+    button:hover {
+      opacity: 0.9;
+    }
+
+    .laps {
+      max-height: 200px;
+      overflow-y: auto;
+      background: #1e293b;
+      padding: 10px;
+      border-radius: 8px;
+      width: 300px;
+    }
+
+    .laps ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .laps li {
+      padding: 6px 0;
+      border-bottom: 1px solid #334155;
+      font-size: 1rem;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Stopwatch</h1>
+  <h2>Prodigy Infotech - Task 02: Comillas Negras</h2>
+
+  <div class="stopwatch" id="display">00:00:00</div>
+
+  <div class="buttons">
+    <button class="start" onclick="start()">Start</button>
+    <button class="pause" onclick="pause()">Pause</button>
+    <button class="reset" onclick="reset()">Reset</button>
+    <button class="lap" onclick="lap()">Lap</button>
+  </div>
+
+  <div class="laps">
+    <ul id="laps"></ul>
+  </div>
+
+  <script>
+    let [hours, minutes, seconds] = [0, 0, 0];
+    let display = document.getElementById('display');
+    let interval = null;
+
+    function updateDisplay() {
+      let h = hours < 10 ? '0' + hours : hours;
+      let m = minutes < 10 ? '0' + minutes : minutes;
+      let s = seconds < 10 ? '0' + seconds : seconds;
+      display.textContent = `${h}:${m}:${s}`;
+    }
+
+    function start() {
+      if (interval) return;
+      interval = setInterval(() => {
+        seconds++;
+        if (seconds === 60) {
+          seconds = 0;
+          minutes++;
+        }
+        if (minutes === 60) {
+          minutes = 0;
+          hours++;
+        }
+        updateDisplay();
+      }, 1000);
+    }
+
+    function pause() {
+      clearInterval(interval);
+      interval = null;
+    }
+
+    function reset() {
+      clearInterval(interval);
+      interval = null;
+      [hours, minutes, seconds] = [0, 0, 0];
+      updateDisplay();
+      document.getElementById('laps').innerHTML = '';
+    }
+
+    function lap() {
+      const lapTime = display.textContent;
+      const lapList = document.getElementById('laps');
+      const lapItem = document.createElement('li');
+      lapItem.textContent = `Lap: ${lapTime}`;
+      lapList.appendChild(lapItem);
+    }
+  </script>
+
+</body>
+</html>

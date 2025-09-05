@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Weather App</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #0f172a;
+      color: #f1f5f9;
+      text-align: center;
+      padding: 40px;
+    }
+
+    h1 {
+      margin-bottom: 20px;
+      color: #38bdf8;
+    }
+
+    input[type="text"] {
+      padding: 10px;
+      font-size: 1rem;
+      border-radius: 8px;
+      border: none;
+      width: 250px;
+    }
+
+    button {
+      padding: 10px 20px;
+      font-size: 1rem;
+      border: none;
+      border-radius: 8px;
+      background-color: #38bdf8;
+      color: #fff;
+      cursor: pointer;
+      margin-left: 10px;
+    }
+
+    .weather-box {
+      margin-top: 30px;
+      background: #1e293b;
+      padding: 20px;
+      border-radius: 12px;
+      display: inline-block;
+      min-width: 300px;
+    }
+
+    .weather-box h2 {
+      color: #22d3ee;
+    }
+
+    .weather-detail {
+      margin: 10px 0;
+    }
+
+    .error {
+      color: #f87171;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>🌦 Weather Finder</h1>
+
+  <div>
+    <input type="text" id="cityInput" placeholder="Enter city name..." />
+    <button onclick="getWeatherByCity()">Search</button>
+    <button onclick="getWeatherByLocation()">📍 Use My Location</button>
+  </div>
+
+  <div class="weather-box" id="weatherBox" style="display: none;"></div>
+  <div class="error" id="errorBox"></div>
+
+  <script>
+    const API_KEY = "YOUR_API_KEY"; // <-- Replace this with your OpenWeatherMap API key
+    const weatherBox = document.getElementById("weatherBox");
+    const errorBox = document.getElementById("errorBox");
+
+    function displayWeather(data) {
+      const { name, sys, main, weather, wind } = data;
+      weatherBox.innerHTML = `
+        <h2>${name}, ${sys.country}</h2>
+        <div class="weather-detail">🌡 Temperature: ${main.temp}°C</div>
+        <div class="weather-detail">🌤 Condition: ${weather[0].description}</div>
+        <div class="weather-detail">💧 Humidity: ${main.humidity}%</div>
+        <div class="weather-detail">💨 Wind: ${wind.speed} m/s</div>
+      `;
+      weatherBox.style.display = "block";
+      errorBox.textContent = "";
+    }
+
+    function showError(message) {
+      errorBox.textContent = message;
+      weatherBox.style.display = "none";
+    }
+
+    function getWeatherByCity() {
+      const city = document.getElementById("cityInput").value.trim();
+      if (!city) {
+        showError("Please enter a city name.");
+        return;
+      }
+      fetchWeather(`https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${API_KEY}&units=metric`);
+    }
+
+    function getWeatherByLocation() {
+      if (!navigator.geolocation) {
+        showError("Geolocation is not supported by your browser.");
+        return;
+      }
+
+      navigator.geolocation.getCurrentPosition(
+        position => {
+          const { latitude, longitude } = position.coords;
+          fetchWeather(`https://api.openweathermap.org/data/2.5/weather?lat=${latitude}&lon=${longitude}&appid=${API_KEY}&units=metric`);
+        },
+        () => {
+          showError("Unable to retrieve your location.");
+        }
+      );
+    }
+
+    function fetchWeather(url) {
+      fetch(url)
+        .then(response => {
+          if (!response.ok) throw new Error("Weather data not found.");
+          return response.json();
+        })
+        .then(data => displayWeather(data))
+        .catch(err => showError(err.message));
+    }
+  </script>
+
+</body>
+</html>
